@@ -1,0 +1,30 @@
+{
+  "name": "mcp-everything-search",
+  "version": "1.0.0",
+  "description": "MCP server for Everything Search (es.exe) integration with Claude Code",
+  "type": "module",
+  "main": "build/index.js",
+  "bin": {
+    "mcp-everything-search": "./build/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch",
+    "prepare": "npm run build"
+  },
+  "keywords": [
+    "mcp",
+    "everything-search",
+    "file-search",
+    "claude-code"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.4"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  }
+}
