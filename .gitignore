@@ -25,3 +25,6 @@ npm-debug.log*
 
 # Serena
 .serena/
+
+# CodeGraph local index
+.codegraph/
