@@ -1,16 +1,23 @@
 {
-  "name": "mcp-everything-search",
+  "name": "mcp-es",
   "version": "1.0.0",
   "description": "MCP server for Everything Search (es.exe) integration with Claude Code",
   "type": "module",
   "main": "build/index.js",
   "bin": {
-    "mcp-everything-search": "./build/index.js"
+    "mcp-es": "./build/index.js"
   },
   "scripts": {
     "build": "tsc",
     "watch": "tsc --watch",
-    "prepare": "npm run build"
+    "prepare": "npm run build",
+    "lint": "eslint src",
+    "lint:fix": "eslint src --fix",
+    "format": "prettier --write src",
+    "format:check": "prettier --check src",
+    "typecheck": "tsc --noEmit",
+    "gating": "npm run typecheck && npm run lint && npm run format:check",
+    "gating:fix": "npm run typecheck && npm run lint:fix && npm run format"
   },
   "keywords": [
     "mcp",
@@ -25,6 +32,12 @@
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "@typescript-eslint/eslint-plugin": "^8.46.1",
+    "@typescript-eslint/parser": "^8.46.1",
+    "eslint": "^9.37.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-import": "^2.32.0",
+    "prettier": "^3.6.2",
     "typescript": "^5.7.0"
   }
 }
