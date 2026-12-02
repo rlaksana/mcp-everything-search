@@ -1,6 +1,4 @@
 import { readFile } from 'fs/promises';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
 
 const HELP_MD_PATH = 'D:\\WORKSPACE\\tools\\common\\es-help.md';
 
@@ -10,14 +8,14 @@ export function getHelpResources() {
       uri: 'es-help://documentation',
       name: 'Everything Search Documentation',
       mimeType: 'text/markdown',
-      description: 'Complete documentation for es.exe command-line interface'
+      description: 'Complete documentation for es.exe command-line interface',
     },
     {
       uri: 'es-help://quick-reference',
       name: 'Quick Reference',
       mimeType: 'text/markdown',
-      description: 'Quick reference for common search patterns and examples'
-    }
+      description: 'Quick reference for common search patterns and examples',
+    },
   ];
 }
 
@@ -30,9 +28,9 @@ export async function readHelpResource(uri: string) {
           {
             uri: uri,
             mimeType: 'text/markdown',
-            text: content
-          }
-        ]
+            text: content,
+          },
+        ],
       };
     } catch (error: any) {
       return {
@@ -40,15 +38,18 @@ export async function readHelpResource(uri: string) {
           {
             uri: uri,
             mimeType: 'text/plain',
-            text: `Error reading help file: ${error.message}`
-          }
-        ]
+            text: `Error reading help file: ${error.message}`,
+          },
+        ],
       };
     }
   } else if (uri === 'es-help://quick-reference') {
     const quickRef = `# Everything Search Quick Reference
 
 ## Common Search Patterns
+
+Multiple space-separated terms are ANDed: \`ext:ts size:>1mb dm:lastweek\`.
+Quote phrases containing spaces: \`"Program Files" ext:exe\`.
 
 ### By Name
 - \`*.js\` - All JavaScript files
@@ -115,6 +116,15 @@ pattern: "*.ts"
 recursive: true
 \`\`\`
 
+### file_stats
+Count files and total size without listing them:
+\`\`\`
+pattern: "ext:log dm:lastyear"
+path: "D:\\WORKSPACE"
+\`\`\`
+
+\`search_recent\` and \`search_large\` also return size and date metadata per result.
+
 ## Performance
 - 400x faster than find/Get-ChildItem
 - Instant results (< 100ms)
@@ -126,9 +136,9 @@ recursive: true
         {
           uri: uri,
           mimeType: 'text/markdown',
-          text: quickRef
-        }
-      ]
+          text: quickRef,
+        },
+      ],
     };
   }
 

@@ -6,12 +6,13 @@ A Model Context Protocol (MCP) server that integrates [Everything Search](https:
 
 - **400x faster** than traditional file search methods (find, ls, Get-ChildItem)
 - **Sub-second results** across entire drives
-- **5 specialized search tools**:
-  - `search_files` - Search by filename pattern
-  - `search_recent` - Find recently modified files
-  - `search_large` - Find largest files
+- **6 specialized search tools**:
+  - `search_files` - Search by filename pattern or raw Everything syntax
+  - `search_recent` - Find recently modified files (with size/date)
+  - `search_large` - Find largest files (with size/date)
   - `search_by_extension` - Search by file type (code, docs, media, etc.)
   - `search_in_path` - Search within specific directories
+  - `file_stats` - Count matching files and total their size
 - **Help resources** - Access complete documentation via MCP resources
 
 ## Requirements
@@ -23,7 +24,7 @@ A Model Context Protocol (MCP) server that integrates [Everything Search](https:
 ## Installation
 
 ```bash
-cd D:\WORKSPACE\tools-node\mcp-everything-search
+cd D:\WORKSPACE\tools-node\mcp-es
 npm install
 npm run build
 ```
@@ -35,10 +36,10 @@ Add to `~/.claude.json`:
 ```json
 {
   "mcpServers": {
-    "everything-search": {
+    "mcp-es": {
       "command": "node",
       "args": [
-        "D:\\WORKSPACE\\tools-node\\mcp-everything-search\\build\\index.js"
+        "D:\\WORKSPACE\\tools-node\\mcp-es\\build\\index.js"
       ],
       "env": {
         "ES_EXE_PATH": "D:\\WORKSPACE\\tools\\common\\es.exe"
@@ -54,7 +55,7 @@ Add to `~/.claude/settings.json`:
 {
   "permissions": {
     "allow": [
-      "mcp__everything-search"
+      "mcp__es"
     ]
   }
 }
@@ -93,6 +94,9 @@ Search by file type category (code, docs, media) or custom extensions.
 
 ### search_in_path
 Search within a specific directory, with optional recursion.
+
+### file_stats
+Count matching files and total their size without listing paths.
 
 ## Development
 
