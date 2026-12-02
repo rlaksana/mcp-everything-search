@@ -9,16 +9,17 @@ import {
   ReadResourceRequestSchema,
 } from '@modelcontextprotocol/sdk/types.js';
 
-import { searchFilesTool, handleSearchFiles } from './tools/search-files.js';
-import { searchRecentTool, handleSearchRecent } from './tools/search-recent.js';
-import { searchLargeTool, handleSearchLarge } from './tools/search-large.js';
-import { searchByExtensionTool, handleSearchByExtension } from './tools/search-by-extension.js';
-import { searchInPathTool, handleSearchInPath } from './tools/search-in-path.js';
 import { getHelpResources, readHelpResource } from './resources/help-resources.js';
+import { fileStatsTool, handleFileStats } from './tools/file-stats.js';
+import { searchByExtensionTool, handleSearchByExtension } from './tools/search-by-extension.js';
+import { searchFilesTool, handleSearchFiles } from './tools/search-files.js';
+import { searchInPathTool, handleSearchInPath } from './tools/search-in-path.js';
+import { searchLargeTool, handleSearchLarge } from './tools/search-large.js';
+import { searchRecentTool, handleSearchRecent } from './tools/search-recent.js';
 
 const server = new Server(
   {
-    name: 'everything-search',
+    name: 'mcp-es',
     version: '1.0.0',
   },
   {
@@ -26,6 +27,14 @@ const server = new Server(
       tools: {},
       resources: {},
     },
+    instructions: [
+      'File lookup: this server wraps Everything (es.exe), which answers from the NTFS index in milliseconds across all drives.',
+      'Call search_files before Glob, Get-ChildItem, find, ls, or any directory walk whenever the task is about locating files by name, path, extension, size, or date, or targets a location outside the current workspace.',
+      'Pass filters as raw Everything syntax in one pattern string, e.g. "ext:ts dm:lastweek", "size:>100mb", "C:\\Projects *.json".',
+      'Use search_recent for modification-time windows, search_large for disk usage, search_by_extension for type categories, and search_in_path for a known directory.',
+      'Use file_stats to count matches or total their size without listing paths.',
+      'Use Grep only for file content. If Everything is not running, these tools return an explicit error.',
+    ].join(' '),
   }
 );
 
@@ -35,6 +44,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       searchFilesTool,
       searchRecentTool,
       searchLargeTool,
+      fileStatsTool,
       searchByExtensionTool,
       searchInPathTool,
     ],
@@ -52,6 +62,9 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 
       case 'search_large':
         return await handleSearchLarge(request.params.arguments || {});
+
+      case 'file_stats':
+        return await handleFileStats(request.params.arguments || {});
 
       case 'search_by_extension':
         return await handleSearchByExtension(request.params.arguments || {});
@@ -89,7 +102,7 @@ async function main() {
   const transport = new StdioServerTransport();
   await server.connect(transport);
 
-  console.error('Everything Search MCP Server running on stdio');
+  console.error('MCP-ES Server running on stdio');
   console.error('ES.exe path:', process.env.ES_EXE_PATH || 'D:\\WORKSPACE\\tools\\common\\es.exe');
 }
 

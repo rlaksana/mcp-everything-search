@@ -5,6 +5,11 @@ export interface ParsedResult {
   extension: string;
 }
 
+export interface DetailedResult extends ParsedResult {
+  sizeBytes: number;
+  dateModified: string;
+}
+
 export class ResultParser {
   static parseOutput(output: string): ParsedResult[] {
     if (!output || output.trim() === '') {
@@ -17,36 +22,57 @@ export class ResultParser {
     for (const line of lines) {
       const trimmedLine = line.trim();
       if (!trimmedLine) continue;
-
-      const lastSlashIndex = Math.max(
-        trimmedLine.lastIndexOf('\\'),
-        trimmedLine.lastIndexOf('/')
-      );
-
-      if (lastSlashIndex === -1) {
-        results.push({
-          path: trimmedLine,
-          filename: trimmedLine,
-          directory: '',
-          extension: this.getExtension(trimmedLine)
-        });
-      } else {
-        const directory = trimmedLine.substring(0, lastSlashIndex);
-        const filename = trimmedLine.substring(lastSlashIndex + 1);
-
-        results.push({
-          path: trimmedLine,
-          filename: filename,
-          directory: directory,
-          extension: this.getExtension(filename)
-        });
-      }
+      results.push(this.toParsedResult(trimmedLine));
     }
 
     return results;
   }
 
-  static formatResults(results: ParsedResult[], includeStats: boolean = false): string {
+  static parseDetailedOutput(output: string): DetailedResult[] {
+    if (!output || output.trim() === '') {
+      return [];
+    }
+
+    return output
+      .trim()
+      .split('\n')
+      .map((line) => line.replace(/\r$/, ''))
+      .filter(Boolean)
+      .map((line) => {
+        const [size, dateModified, ...pathParts] = line.split('\t');
+        return {
+          ...this.toParsedResult(pathParts.join('\t')),
+          sizeBytes: parseInt(size, 10) || 0,
+          dateModified: dateModified || '',
+        };
+      })
+      .filter((result) => result.path.length > 0);
+  }
+
+  private static toParsedResult(path: string): ParsedResult {
+    const lastSlashIndex = Math.max(path.lastIndexOf('\\'), path.lastIndexOf('/'));
+
+    if (lastSlashIndex === -1) {
+      return {
+        path,
+        filename: path,
+        directory: '',
+        extension: this.getExtension(path),
+      };
+    }
+
+    const directory = path.substring(0, lastSlashIndex);
+    const filename = path.substring(lastSlashIndex + 1);
+
+    return {
+      path,
+      filename,
+      directory,
+      extension: this.getExtension(filename),
+    };
+  }
+
+  static formatResults(results: ParsedResult[], _includeStats: boolean = false): string {
     if (results.length === 0) {
       return 'No results found.';
     }
@@ -60,15 +86,44 @@ export class ResultParser {
     return output.trim();
   }
 
+  static formatDetailedResults(results: DetailedResult[]): string {
+    if (results.length === 0) {
+      return 'No results found.';
+    }
+
+    const lines = results.map(
+      (result) => `${this.formatBytes(result.sizeBytes)}  ${result.dateModified}  ${result.path}`
+    );
+
+    return [`Found ${results.length} result(s):`, '', ...lines].join('\n');
+  }
+
+  static formatBytes(bytes: number): string {
+    if (bytes < 1024) {
+      return `${bytes} B`;
+    }
+
+    const units = ['KB', 'MB', 'GB', 'TB'];
+    let value = bytes / 1024;
+    let unitIndex = 0;
+
+    while (value >= 1024 && unitIndex < units.length - 1) {
+      value /= 1024;
+      unitIndex++;
+    }
+
+    return `${value.toFixed(1)} ${units[unitIndex]}`;
+  }
+
   static formatResultsAsJson(results: ParsedResult[]): any {
     return {
       count: results.length,
-      results: results.map(r => ({
+      results: results.map((r) => ({
         path: r.path,
         filename: r.filename,
         directory: r.directory,
-        extension: r.extension
-      }))
+        extension: r.extension,
+      })),
     };
   }
 
